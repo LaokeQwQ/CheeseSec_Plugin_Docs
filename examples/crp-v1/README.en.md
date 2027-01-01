@@ -2,7 +2,7 @@
 
 This directory demonstrates the archive layout currently accepted by
 `CheeseWAF/internal/crp.ParseArchive`. It is not an installable plugin: the
-`signatures/manifest.json` file contains two verifiable official Ed25519
+`signatures/manifest.json` file contains two verifiable official ML-DSA-65
 signatures; private keys are never stored and validation uses
 `policy/trust-roots.json`.
 
