@@ -39,7 +39,7 @@ Manifest 使用 `crp.cheesewaf.io/v1`。当前解析器允许的字段如下：
 
 MD5 与 SHA-1 只用于传输完整性和断点续传。SHA-256 是内容身份。摘要缺失或不匹配时必须拒绝，管理员确认不能绕过。
 
-`signatures/manifest.json` 的元素使用当前 `Signature` 字段：`key_id`、`algorithm`、`value`、`source_root`、`trust_level`、`release_sequence`、`manifest_sha256`、`signed_at` 和 `expires_at`。示例包含两个可验证的 official Ed25519 签名；真正的 `Import` 仍需要满足本地信任根、阈值、有效期和撤销策略。
+`signatures/manifest.json` 是非空数组。每条签名必须且只能包含 `key_id`、`algorithm`、`value`、`signed_at`。算法固定为 `ml-dsa-65`；签名覆盖带域前缀的清单、密钥 ID、算法和 UTC 签名时间。来源根、发布序号及摘要在清单中，信任等级、有效期和吊销状态由离线策略决定。示例中的两份签名仅供验证契约，不授予安装权限。
 
 最小、可解析但不具备安装授权的示例见 [`examples/crp-v1/`](../examples/crp-v1/)。
 

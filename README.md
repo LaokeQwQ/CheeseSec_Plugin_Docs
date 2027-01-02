@@ -18,7 +18,7 @@ The v1 manifest uses `api_version`, `kind`, `name`, `plugin_id`, `version`,
 `namespace`, `publisher`, `source`, `source_root`, `release_sequence`,
 `digests`, and `artifact`. See the minimal archive in
 [`examples/crp-v1/`](examples/crp-v1/). Its Chinese and English instructions
-are `README.md` and `README.en.md`; it carries two verifiable official Ed25519 signatures but remains contract-only and cannot be installed by itself.
+are `README.md` and `README.en.md`; it carries two verifiable official ML-DSA-65 signatures but remains contract-only and cannot be installed by itself.
 The mirrored publication schemas are in [`schema/crp-v1/`](schema/crp-v1/);
 they validate shape, archive metadata, and offline signature/source-root trust against local roots and validity windows.
 
@@ -35,6 +35,29 @@ identity.
 
 Runtime installation, OTA, and CWEDP pull are not claimed until CheeseWAF's
 stage board records executable evidence.
+
+## ML-DSA-65 migration / 签名迁移
+
+Use Python 3.12 and the pinned `cryptography` dependency from this repository's
+requirements. The verifier and the publisher use pure ML-DSA-65, empty context.
+The signed bytes are `cheesewaf-crp-signature-v1`, one LF and compact UTF-8 JSON
+in the order `manifest`, `key_id`, `algorithm`, `signed_at`. Use the shared
+serializer for manifest field order, escaping and UTC timestamps. The wire name
+is `ml-dsa-65`. Encode raw public keys (1,952 bytes) and signatures (3,309 bytes)
+as unwrapped standard Base64 (2,604 and 4,412 characters).
+
+Provision fresh signing keys with new IDs. Verify the public keys out of band
+before replacing local roots. Re-sign with an increased release sequence, keep
+old publications immutable, and re-check offline before promotion. Signatures
+are randomized: store the signed bytes to reproduce a specific archive. Never
+use the example keys in production or mix legacy signatures into a quorum.
+Record approvals, key IDs and digests for audit. Prepare a newly signed rollback
+release in advance; do not lower the threshold or replay old packages.
+
+升级前先分发并独立核对新公钥，使用新密钥 ID 和递增的发布序号重新签包。每条签名只含
+`key_id`、`algorithm`、`value`、`signed_at`。公钥和签名都标注 `ml-dsa-65`，
+旧签名不能混用，示例根不能用于生产。先离线验签，再由管理员确认并记录密钥 ID、签名集摘要
+和审批结果。回退也要准备新签名的发布包，不覆盖旧附件、不降低阈值。
 
 ## Validation gate
 

@@ -27,7 +27,7 @@ must be present and match; SHA-256 is the content identity, while MD5/SHA-1 are
 transport-integrity and resume checks only.
 
 See the minimal v1 archive example in [`../examples/crp-v1/`](../examples/crp-v1/).
-It carries two verifiable official Ed25519 signatures for archive-layout and
+It carries two verifiable official ML-DSA-65 signatures for archive-layout and
 signature-gate checks. It remains a contract fixture; it does not show a wired
 plugin runtime or prove that installation or activation is available.
 
@@ -70,9 +70,9 @@ OTA, lease, or control-plane executor. The separate `cheesewaf-control` entry do
 
 ## Signing roots and rotation
 
-In the v2/extension plan, official and enterprise normal releases require at least 2-of-3 signatures and high-risk operations require 3-of-5. Enterprise roots are independent and cannot lower the platform minimum. Community, personal, test, and development roots require administrator confirmation by default; key lifetimes are capped at 1 year, 1 year, 30 days, and 7 days. Official/enterprise signing keys are capped at 3 years. Root certificate, key ID, purpose, validity, and revocation must be traceable in the planned manifest/provenance. Current v1 has none of these fields.
+Under the v1 publication policy, official and enterprise normal releases require at least 2-of-3 signatures and high-risk operations require 3-of-5. Enterprise roots are independent and cannot lower the platform minimum. Community, personal, test, and development roots require administrator confirmation by default; key lifetimes are capped at 1 year, 1 year, 30 days, and 7 days. Official/enterprise signing keys are capped at 3 years. ML-DSA-65 signature entries contain only the key ID, algorithm, signature value and signing time. The manifest binds the source root, release sequence and digests. Offline policy supplies trust level, public keys, validity and revocation.
 
-Root rotation is part of the v2/extension plan: use an old/new cross-signing window, publish new trust metadata signed by the old root, accept new-root packages during the window, then revoke the old root. Never overwrite the old record. Offline sites import a signed root-update package with administrator confirmation; if continuity cannot be proven, retain the old root and reject the package. Audit revocation, emergency suspension, and compromise response, with precise blocking by the planned package ID, source root, and key ID.
+Verify new keys out of band for this algorithm migration; legacy signatures cannot authorize the new package. Cross-root rotation remains a v2/extension plan: use an old/new cross-signing window, publish new trust metadata signed by the old root, accept new-root packages during the window, then revoke the old root. Never overwrite the old record. Offline sites import a signed root-update package with administrator confirmation; if continuity cannot be proven, retain the old root and reject the package. Audit revocation, emergency suspension, and compromise response, with precise blocking by the planned package ID, source root, and key ID.
 
 ## Compatibility matrix and audit restrictions
 

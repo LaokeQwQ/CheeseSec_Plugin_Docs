@@ -45,11 +45,12 @@ MD5 and SHA-1 are transport-integrity and resume checks only. SHA-256 is the
 content identity. Missing or mismatched digests are hard failures and cannot be
 overridden by an administrator.
 
-`signatures/manifest.json` contains the current `Signature` fields: `key_id`,
-`algorithm`, `value`, `source_root`, `trust_level`, `release_sequence`,
-`manifest_sha256`, `signed_at`, and `expires_at`. The example carries two
-verifiable official Ed25519 signatures. A real `Import` still requires local
-trust-root, threshold, validity-window, and revocation checks.
+Each entry of the non-empty `signatures/manifest.json` array has exactly four
+required fields: `key_id`, `algorithm` (`ml-dsa-65`), `value` and `signed_at`.
+The domain-separated signature covers the manifest, key ID, algorithm and UTC
+signing time. The source root, release sequence and digests are in the manifest;
+local policy supplies trust level, validity and revocation. Neither of the two
+example signatures grants authority to install the package.
 
 See the minimal parseable, non-installable example in
 [`examples/crp-v1/`](../examples/crp-v1/).
